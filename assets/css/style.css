@@ -2901,6 +2901,229 @@ button:disabled {
   }
 }
 
+@media (max-width: 560px) {
+  body {
+    overflow-x: hidden;
+    line-height: 1.55;
+  }
+
+  .site-header {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .nav {
+    padding: 12px 4vw;
+    gap: 8px;
+  }
+
+  .brand {
+    font-size: 1.1rem;
+    letter-spacing: 1.2px;
+  }
+
+  .icon-button {
+    width: 34px;
+    height: 34px;
+  }
+
+  .icon-button svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .overflow-menu,
+  .settings-panel {
+    right: 4vw;
+    min-width: min(260px, 88vw);
+  }
+
+  .section {
+    padding: 5vh 5vw;
+  }
+
+  .hero {
+    min-height: auto;
+    padding: 7vh 5vw 6vh;
+    gap: 20px;
+  }
+
+  .intro-label {
+    font-size: clamp(2rem, 10vw, 3rem);
+    letter-spacing: 0.2rem;
+  }
+
+  .jp-accent {
+    font-size: 0.9rem;
+    letter-spacing: 0.2rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2.1rem, 9vw, 2.9rem);
+    letter-spacing: 0.12rem;
+  }
+
+  .intro-lines {
+    font-size: 0.9rem;
+  }
+
+  .hero-figure {
+    width: 90%;
+    height: 65%;
+    inset: auto -35% -20% auto;
+    opacity: 0.35;
+  }
+
+  .hero-card {
+    padding: 16px;
+  }
+
+  .hero-brief {
+    margin-top: 12px;
+  }
+
+  .button-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .button-row .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .doc-panel {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .doc-media {
+    min-height: 180px;
+  }
+
+  .doc-time {
+    letter-spacing: 0.18rem;
+  }
+
+  .doc-title {
+    font-size: clamp(1.5rem, 6vw, 2rem);
+  }
+
+  .doc-title::before {
+    width: 18px;
+    height: 18px;
+  }
+
+  .doc-stats {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+
+  .stat-value {
+    font-size: 1.4rem;
+  }
+
+  .arc {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .arc-media {
+    min-height: 140px;
+  }
+
+  .episode-grid,
+  .tracker-grid,
+  .codex-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .episode-card,
+  .tracker-card,
+  .codex-card {
+    padding: 16px;
+  }
+
+  .episode-poster {
+    aspect-ratio: 4 / 5;
+  }
+
+  .timeline-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .playlist-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .playlist-action {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .map-canvas {
+    min-height: 240px;
+  }
+
+  .map-node {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+  }
+
+  .map-panel,
+  .spotlight-info,
+  .quiz-card,
+  .quiz-result,
+  .lightbox-card,
+  .modal-card {
+    padding: 16px;
+  }
+
+  .spotlight-controls,
+  .quiz-controls,
+  .result-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .spotlight-controls .btn,
+  .quiz-controls .btn,
+  .result-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .tracker-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tracker-controls .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .tracker-controls span {
+    text-align: center;
+  }
+
+  .lightbox-image {
+    aspect-ratio: 4 / 3;
+  }
+
+  .credits-frame {
+    height: 220px;
+  }
+
+  .site-footer {
+    padding: 22px 5vw 32px;
+  }
+
+  .footer-links {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fade-up,
   .vfx-drift,
