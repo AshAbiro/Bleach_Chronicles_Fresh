@@ -1,0 +1,42 @@
+[
+    {
+        "name": "Ichigo Kurosaki",
+        "role": "Substitute Soul Reaper",
+        "power": "Getsuga Tensho"
+    },
+    {
+        "name": "Rukia Kuchiki",
+        "role": "Soul Reaper",
+        "power": "Sode no Shirayuki"
+    },
+    {
+        "name": "Byakuya Kuchiki",
+        "role": "Captain",
+        "power": "Senbonzakura"
+    },
+    {
+        "name": "Uryu Ishida",
+        "role": "Quincy",
+        "power": "Heilig Pfeil"
+    },
+    {
+        "name": "Orihime Inoue",
+        "role": "Healer",
+        "power": "Shun Shun Rikka"
+    },
+    {
+        "name": "Renji Abarai",
+        "role": "Lieutenant",
+        "power": "Zabimaru"
+    },
+    {
+        "name": "Toshiro Hitsugaya",
+        "role": "Captain",
+        "power": "Hyorinmaru"
+    },
+    {
+        "name": "Yoruichi Shihoin",
+        "role": "Former Captain",
+        "power": "Shunko"
+    }
+]

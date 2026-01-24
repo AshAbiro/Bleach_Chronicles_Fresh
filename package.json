@@ -1,0 +1,40 @@
+{
+  "name": "bleach-chronicles",
+  "version": "1.0.0",
+  "description": "Bleach Chronicles fan experience.",
+  "private": true,
+  "scripts": {
+    "install:playwright": "playwright install chromium",
+    "postinstall": "npm run install:playwright",
+    "lint": "eslint .",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "typecheck": "node scripts/typecheck.mjs",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "build": "node scripts/build.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AshAbiro/Bleach_Chronicles.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/AshAbiro/Bleach_Chronicles/issues"
+  },
+  "homepage": "https://github.com/AshAbiro/Bleach_Chronicles#readme",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.0",
+    "@eslint/js": "^9.39.2",
+    "@playwright/test": "^1.58.0",
+    "eslint": "^9.39.2",
+    "globals": "^17.1.0",
+    "jsdom": "^27.4.0",
+    "prettier": "^3.8.1",
+    "vitest": "^4.0.18"
+  }
+}

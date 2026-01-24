@@ -1,0 +1,6 @@
+node_modules
+playwright-report
+test-results
+assets/css/style.css
+assets/js/app.js
+data/characters.json

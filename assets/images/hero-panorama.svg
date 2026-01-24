@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b2334" />
+      <stop offset="60%" stop-color="#0b0f19" />
+      <stop offset="100%" stop-color="#050507" />
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2c14e" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#f2c14e" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)" />
+  <circle cx="1200" cy="200" r="120" fill="#f2c14e" opacity="0.55" />
+  <rect y="600" width="1600" height="300" fill="#0a0f17" />
+  <rect x="120" y="420" width="160" height="480" fill="#111827" />
+  <rect x="320" y="380" width="200" height="520" fill="#0f1a2b" />
+  <rect x="580" y="340" width="180" height="560" fill="#0b1524" />
+  <rect x="820" y="390" width="230" height="510" fill="#111b2a" />
+  <rect x="1120" y="360" width="220" height="540" fill="#0f1827" />
+  <rect x="1380" y="430" width="120" height="470" fill="#0c1422" />
+  <rect y="560" width="1600" height="60" fill="url(#glow)" />
+  <path d="M0 520 C200 480 380 510 560 530 C760 550 980 520 1200 540 C1350 550 1480 570 1600 600 L1600 900 L0 900 Z" fill="#0b0f18" opacity="0.8" />
+</svg>
