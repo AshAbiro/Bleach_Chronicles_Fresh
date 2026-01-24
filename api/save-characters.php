@@ -11,6 +11,19 @@ if (!is_array($payload)) {
   exit;
 }
 
+$targetPath = $dataFile;
+$targetDir = dirname($dataFile);
+$canWrite = file_exists($targetPath) ? is_writable($targetPath) : is_writable($targetDir);
+
+if (!$canWrite) {
+  http_response_code(500);
+  echo json_encode([
+    'ok' => false,
+    'message' => 'Storage is read-only in this environment. Configure external storage to save changes.'
+  ]);
+  exit;
+}
+
 $clean = [];
 
 foreach ($payload as $row) {
@@ -39,6 +52,13 @@ if ($clean === []) {
   exit;
 }
 
-file_put_contents($dataFile, json_encode($clean, JSON_PRETTY_PRINT));
+if (file_put_contents($dataFile, json_encode($clean, JSON_PRETTY_PRINT)) === false) {
+  http_response_code(500);
+  echo json_encode([
+    'ok' => false,
+    'message' => 'Failed to persist changes. The server filesystem may be read-only.'
+  ]);
+  exit;
+}
 
 echo json_encode(['ok' => true, 'count' => count($clean)]);
