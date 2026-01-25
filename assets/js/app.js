@@ -195,6 +195,55 @@ const galleryData = [
   }
 ];
 
+const wallpaperData = [
+  {
+    title: "Ichigo",
+    detail: "Substitute Soul Reaper",
+    file: "assets/images/live wallpater/Ichigo.mp4"
+  },
+  {
+    title: "Ichigo (Variant)",
+    detail: "Blood War Surge",
+    file: "assets/images/live wallpater/Ichigo 2.mp4"
+  },
+  {
+    title: "Ichigo (Demon)",
+    detail: "Hollow Manifest",
+    file: "assets/images/live wallpater/Ichigo Demon.mp4"
+  },
+  {
+    title: "Ichigo (Hueco Mundo)",
+    detail: "Hueco Mundo Strike",
+    file: "assets/images/live wallpater/Ichigo Heco Mundo.mp4"
+  },
+  {
+    title: "Aizen",
+    detail: "Kyoka Suigetsu",
+    file: "assets/images/live wallpater/Aizen.mp4"
+  },
+  {
+    title: "Aizen (Alt)",
+    detail: "Hogyoku Echo",
+    file: "assets/images/live wallpater/Aizen ..mp4"
+  },
+  {
+    title: "Byakuya",
+    detail: "Senbonzakura",
+    file: "assets/images/live wallpater/Byakuya.mp4"
+  },
+  {
+    title: "Rukia",
+    detail: "Sode no Shirayuki",
+    file: "assets/images/live wallpater/Rukiya.mp4"
+  },
+  {
+    title: "Yamamoto",
+    detail: "Ryujin Jakka",
+    file: "assets/images/live wallpater/Yamamoto.mp4"
+  }
+];
+
+
 const tybwHeroSlides = [
   {
     image: "assets/images/gallery/Hero background.jpg",
@@ -3069,9 +3118,36 @@ function App() {
       </div>
     </section>
 
+    <section className="section wallpapers" id="wallpapers">
+      <p className="system-label">MODULE 05 / LIVE WALLPAPERS</p>
+      <h2 className="section-title">Live Wallpaper Vault</h2>
+      <p className="section-subtitle">Ambient motion loops pulled from your live wallpaper archive.</p>
+      <div className="wallpaper-grid">
+                ${wallpaperData.map((wallpaper) => html`
+          <article className="wallpaper-card">
+            <div className="wallpaper-media">
+              <video
+                className="wallpaper-video"
+                src=${encodeURI(wallpaper.file)}
+                muted
+                loop
+                playsinline
+                autoplay
+                preload="metadata"
+              ></video>
+              <div className="wallpaper-overlay">
+                <span className="micro-label">${wallpaper.detail}</span>
+                <strong>${wallpaper.title}</strong>
+              </div>
+            </div>
+          </article>
+        `)}
+      </div>
+    </section>
+
     <section className="section streaming-cta" id="streaming-cta">
       <div className="cta-panel">
-        <p className="system-label">MODULE 05 / STREAM</p>
+        <p className="system-label">MODULE 06 / STREAM</p>
         <h2 className="section-title">Streaming Uplink</h2>
         <p className="section-subtitle">Jump into official streaming hubs and the OST vault.</p>
         <div className="button-row">

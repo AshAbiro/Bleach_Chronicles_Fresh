@@ -29,6 +29,7 @@
         <a href="#telemetry">Status</a>
         <a href="#featured">Modules</a>
         <a href="#showcase">Gallery</a>
+        <a href="#wallpapers">Wallpapers</a>
         <a href="#streaming-cta">Streaming</a>
         <a href="#hub">Codex</a>
         <a href="#credits">Credits</a>
@@ -117,6 +118,7 @@
       <a href="#telemetry">Status</a>
       <a href="#featured">Modules</a>
       <a href="#showcase">Gallery</a>
+      <a href="#wallpapers">Wallpapers</a>
       <a href="#streaming-cta">Streaming</a>
       <a href="#hub">Codex</a>
       <a href="#credits">Credits</a>
