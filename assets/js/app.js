@@ -1,7 +1,7 @@
 const { useEffect, useMemo, useRef, useState } = React;
 const html = htm.bind(React.createElement);
 
-const panelSectionMap = {
+const chapterSectionMap = {
   documentary: "reel",
   story: "story",
   arcs: "story",
@@ -21,6 +21,18 @@ const panelSectionMap = {
   streaming: "media",
   quiz: "extras",
   privacy: "extras"
+};
+
+const chapterOrder = ["reel", "story", "characters", "lore", "studio", "media", "extras"];
+
+const chapterIndexMap = {
+  reel: 0,
+  story: 1,
+  characters: 2,
+  lore: 3,
+  studio: 4,
+  media: 5,
+  extras: 6
 };
 
 const arcData = [
@@ -1065,8 +1077,8 @@ function App() {
   const [roleFilter, setRoleFilter] = useState("All");
   const [factionFilter, setFactionFilter] = useState("All");
   const [selectedCharacter, setSelectedCharacter] = useState(null);
-  const [activePanel, setActivePanel] = useState(null);
-  const [panelAnchor, setPanelAnchor] = useState(null);
+  const [activeChapter, setActiveChapter] = useState(0);
+  const [chapterAnchor, setChapterAnchor] = useState(null);
   const [codexQuery, setCodexQuery] = useState("");
   const [activeNodeId, setActiveNodeId] = useState(mapNodes[0].id);
   const [trackerProgress, setTrackerProgress] = useState({});
@@ -1075,6 +1087,7 @@ function App() {
   const [quizComplete, setQuizComplete] = useState(false);
   const [bestScore, setBestScore] = useState(0);
   const [copyStatus, setCopyStatus] = useState("");
+  const chapterCount = chapterOrder.length;
   const audioRef = useRef(null);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const resolveBassCue = () => {
@@ -1110,17 +1123,21 @@ function App() {
     setGalleryIndex(index);
     setLightboxOpen(true);
   };
-  const openPanel = (panelId, anchorId = null) => {
-    setActivePanel(panelId);
-    setPanelAnchor(anchorId);
+  const openChapter = (chapterId, sectionId = null) => {
+    const index = chapterIndexMap[chapterId];
+    if (typeof index !== "number") return;
+    setActiveChapter(index);
+    setChapterAnchor(sectionId);
   };
-  const closePanel = () => {
-    setActivePanel(null);
-    setPanelAnchor(null);
+  const goPrevChapter = () => {
+    setActiveChapter((prev) => (prev - 1 + chapterCount) % chapterCount);
   };
-  const jumpToPanelSection = (sectionId) => {
-    const panelBody = document.querySelector("[data-panel-body]");
-    const target = panelBody?.querySelector(`#${sectionId}`);
+  const goNextChapter = () => {
+    setActiveChapter((prev) => (prev + 1) % chapterCount);
+  };
+  const jumpToChapterSection = (sectionId) => {
+    const panel = document.querySelector(".chapter-panel.is-active");
+    const target = panel?.querySelector(`#${sectionId}`);
     if (target) {
       target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -1193,7 +1210,7 @@ function App() {
   }, [quizComplete, quizScore, bestScore]);
 
   useEffect(() => {
-    const overlayOpen = lightboxOpen || selectedCharacter || activePanel;
+    const overlayOpen = lightboxOpen || selectedCharacter;
     if (!overlayOpen) {
       document.body.style.overflow = "";
       return undefined;
@@ -1202,9 +1219,7 @@ function App() {
     const handleKey = (event) => {
       if (event.key === "Escape") {
         setLightboxOpen(false);
-        setSelectedCharacter(null);
-        setActivePanel(null);
-        setPanelAnchor(null);
+        setSelectedCharacter(null);
       }
       if (!lightboxOpen) return;
       if (event.key === "ArrowRight") {
@@ -1219,14 +1234,15 @@ function App() {
       window.removeEventListener("keydown", handleKey);
       document.body.style.overflow = "";
     };
-  }, [lightboxOpen, selectedCharacter, activePanel]);
+  }, [lightboxOpen, selectedCharacter]);
 
   useEffect(() => {
-    if (!activePanel || !panelAnchor) return;
+    if (!chapterAnchor) return;
     requestAnimationFrame(() => {
-      jumpToPanelSection(panelAnchor);
+      jumpToChapterSection(chapterAnchor);
+      setChapterAnchor(null);
     });
-  }, [activePanel, panelAnchor]);
+  }, [activeChapter, chapterAnchor]);
 
   useEffect(() => {
     const handleAnchorClick = (event) => {
@@ -1235,11 +1251,11 @@ function App() {
       const href = link.getAttribute("href");
       if (!href || href === "#") return;
       const sectionId = href.replace("#", "");
-      if (sectionId === "tybw" || sectionId === "deck") return;
-      const panelId = panelSectionMap[sectionId];
-      if (!panelId) return;
+      if (sectionId === "tybw" || sectionId === "hub") return;
+      const chapterId = chapterSectionMap[sectionId];
+      if (!chapterId) return;
       event.preventDefault();
-      openPanel(panelId, sectionId);
+      openChapter(chapterId, sectionId);
       document.body.classList.remove("sidebar-open");
       document.getElementById("settings-panel")?.classList.remove("open");
       document.getElementById("overflow-menu")?.classList.remove("open");
@@ -1247,7 +1263,7 @@ function App() {
 
     document.addEventListener("click", handleAnchorClick);
     return () => document.removeEventListener("click", handleAnchorClick);
-  }, []);
+  }, [activeChapter]);
 
   useEffect(() => {
     const body = document.body;
@@ -1519,14 +1535,17 @@ function App() {
     );
     panels.forEach((panel) => observer.observe(panel));
     return () => observer.disconnect();
-  }, [audioEnabled, activePanel]);
+  }, [audioEnabled, activeChapter]);
 
   useEffect(() => {
     const navContainer = document.querySelector(".nav-links");
     const navLinks = Array.from(document.querySelectorAll(".nav-links a[href^=\"#\"]"));
-    if (navLinks.length === 0) return undefined;
+    const activePanel = document.querySelector(".chapter-panel.is-active");
+    const scrollContainer = activePanel?.querySelector(".chapter-body");
+    const scrollTarget = scrollContainer ?? window;
+    if (!activePanel || navLinks.length === 0) return undefined;
     const sections = navLinks
-      .map((link) => document.querySelector(link.getAttribute("href")))
+      .map((link) => activePanel.querySelector(link.getAttribute("href")))
       .filter((section) => section instanceof HTMLElement);
     if (sections.length === 0) return undefined;
     let activeId = null;
@@ -1548,7 +1567,10 @@ function App() {
     const updateFromScroll = () => {
       let bestSection = sections[0];
       let bestDistance = Number.POSITIVE_INFINITY;
-      const targetY = window.innerHeight * 0.25;
+      const containerRect = scrollContainer?.getBoundingClientRect();
+      const containerTop = containerRect ? containerRect.top : 0;
+      const containerHeight = containerRect ? containerRect.height : window.innerHeight;
+      const targetY = containerTop + containerHeight * 0.25;
       sections.forEach((section) => {
         const rect = section.getBoundingClientRect();
         const distance = Math.abs(rect.top - targetY);
@@ -1574,19 +1596,19 @@ function App() {
           setActive(bestEntry.target.id);
         }
       },
-      { rootMargin: "-15% 0px -55% 0px", threshold: [0.2, 0.4, 0.6, 0.8] }
+      { root: scrollContainer ?? null, rootMargin: "-15% 0px -55% 0px", threshold: [0.2, 0.4, 0.6, 0.8] }
     );
 
     sections.forEach((section) => observer.observe(section));
     updateFromScroll();
-    window.addEventListener("scroll", updateFromScroll, { passive: true });
+    scrollTarget.addEventListener("scroll", updateFromScroll, { passive: true });
     window.addEventListener("resize", updateFromScroll);
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", updateFromScroll);
+      scrollTarget.removeEventListener("scroll", updateFromScroll);
       window.removeEventListener("resize", updateFromScroll);
     };
-  }, []);
+  }, [activeChapter]);
 
   useEffect(() => {
     const counters = document.querySelectorAll("[data-count]");
@@ -1627,7 +1649,7 @@ function App() {
 
     counters.forEach((counter) => observer.observe(counter));
     return () => observer.disconnect();
-  }, [activePanel]);
+  }, [activeChapter]);
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -1711,28 +1733,13 @@ function App() {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
     };
-  }, [activePanel]);
+  }, [activeChapter]);
 
   useEffect(() => {
-    const reel = document.querySelector(".doc-reel");
-    if (!reel) return undefined;
+    const stage = document.querySelector(".carousel-stage");
+    if (!stage) return undefined;
     let startX = 0;
     let startY = 0;
-
-    const getPanels = () => Array.from(reel.querySelectorAll(".doc-panel"));
-    const getActiveIndex = (panels) => {
-      let closestIndex = 0;
-      let closestDistance = Number.POSITIVE_INFINITY;
-      panels.forEach((panel, index) => {
-        const rect = panel.getBoundingClientRect();
-        const distance = Math.abs(rect.top);
-        if (distance < closestDistance) {
-          closestDistance = distance;
-          closestIndex = index;
-        }
-      });
-      return closestIndex;
-    };
 
     const onTouchStart = (event) => {
       if (!event.touches[0]) return;
@@ -1746,22 +1753,22 @@ function App() {
       const dx = touch.clientX - startX;
       const dy = touch.clientY - startY;
       if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy)) return;
-      const panels = getPanels();
-      const currentIndex = getActiveIndex(panels);
-      const nextIndex = dx < 0 ? currentIndex + 1 : currentIndex - 1;
-      const target = panels[Math.min(Math.max(nextIndex, 0), panels.length - 1)];
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (dx < 0) {
+        goNextChapter();
+      } else {
+        goPrevChapter();
       }
     };
 
-    reel.addEventListener("touchstart", onTouchStart, { passive: true });
-    reel.addEventListener("touchend", onTouchEnd, { passive: true });
+    stage.addEventListener("touchstart", onTouchStart, { passive: true });
+    stage.addEventListener("touchend", onTouchEnd, { passive: true });
     return () => {
-      reel.removeEventListener("touchstart", onTouchStart);
-      reel.removeEventListener("touchend", onTouchEnd);
+      stage.removeEventListener("touchstart", onTouchStart);
+      stage.removeEventListener("touchend", onTouchEnd);
     };
-  }, [activePanel]);
+  }, [activeChapter, chapterCount]);
+
+
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -2816,12 +2823,12 @@ function App() {
     </section>
   `;
 
-  const panelConfig = [
+  const chapterConfig = [
     {
       id: "reel",
       title: "Documentary Reel",
       summary: "A cinematic scrollthrough of Bleach's rise and TYBW crescendo.",
-      tag: "Module 01",
+      tag: "Chapter 01",
       accent: "rgba(227, 93, 47, 0.45)",
       sections: [{ id: "documentary", label: "Reel" }],
       content: renderReel
@@ -2830,7 +2837,7 @@ function App() {
       id: "story",
       title: "Story Operations",
       summary: "Themes, arcs, timeline beats, and spoiler-heavy episode intel.",
-      tag: "Module 02",
+      tag: "Chapter 02",
       accent: "rgba(242, 193, 78, 0.45)",
       sections: [
         { id: "story", label: "Themes" },
@@ -2844,7 +2851,7 @@ function App() {
       id: "characters",
       title: "Character Vault",
       summary: "Spotlights, full profiles, and your episode tracker status.",
-      tag: "Module 03",
+      tag: "Chapter 03",
       accent: "rgba(96, 182, 255, 0.45)",
       sections: [
         { id: "spotlights", label: "Spotlights" },
@@ -2857,7 +2864,7 @@ function App() {
       id: "lore",
       title: "Lore Systems",
       summary: "Codex entries, realm navigation, and faction dossiers.",
-      tag: "Module 04",
+      tag: "Chapter 04",
       accent: "rgba(72, 170, 160, 0.45)",
       sections: [
         { id: "codex", label: "Codex" },
@@ -2870,7 +2877,7 @@ function App() {
       id: "studio",
       title: "Studio & Cast",
       summary: "Staff profiles, quote archive, and the end crawl sequence.",
-      tag: "Module 05",
+      tag: "Chapter 05",
       accent: "rgba(217, 177, 95, 0.45)",
       sections: [
         { id: "staff", label: "Staff" },
@@ -2883,7 +2890,7 @@ function App() {
       id: "media",
       title: "Media Vault",
       summary: "OST playlist, gallery stills, and streaming previews.",
-      tag: "Module 06",
+      tag: "Chapter 06",
       accent: "rgba(227, 93, 47, 0.35)",
       sections: [
         { id: "ost", label: "OST" },
@@ -2896,7 +2903,7 @@ function App() {
       id: "extras",
       title: "Extras & Policies",
       summary: "Quiz your rank and review privacy details before deploy.",
-      tag: "Module 07",
+      tag: "Chapter 07",
       accent: "rgba(255, 80, 80, 0.35)",
       sections: [
         { id: "quiz", label: "Quiz" },
@@ -2905,7 +2912,8 @@ function App() {
       content: renderExtrasModule
     }
   ];
-  const activePanelConfig = panelConfig.find((panel) => panel.id === activePanel);
+  const prevChapterIndex = (activeChapter - 1 + chapterCount) % chapterCount;
+  const nextChapterIndex = (activeChapter + 1) % chapterCount;
   return html`
     <div className="blood-cursor" aria-hidden="true"></div>
     <section className="hero tybw-hero" id="tybw">
@@ -2961,65 +2969,56 @@ function App() {
         <p>Allies mobilized: Rukia, Uryu, Orihime, Gotei 13.</p>
       </div>
       <div className="hero-prompt">
-        <span>Scroll to access the command deck.</span>
+        <span>Scroll to access the holo-carousel hub.</span>
       </div>
     </section>
 
-    <section className="section command-deck" id="deck">
-      <div className="deck-intro">
-        <p className="deck-eyebrow">Command Deck</p>
-        <h2 className="section-title">Mission Console</h2>
+    <section className="section holo-carousel" id="hub">
+      <div className="carousel-intro">
+        <p className="deck-eyebrow">Holo-Carousel Hub</p>
+        <h2 className="section-title">Holo-Carousel Hub</h2>
         <p className="section-subtitle">
-          Access every chapter from compact modules. Tap a module to open its full-screen dossier.
+          Swipe left or right to rotate through chapters. Only one dossier is live at a time.
         </p>
       </div>
-      <div className="deck-grid">
-        ${panelConfig.map(
-          (panel, index) => html`
-            <article className="deck-card" style=${{ "--deck-accent": panel.accent }}>
-              <div className="deck-head">
-                <span className="deck-tag">${panel.tag}</span>
-                <span className="deck-index">${String(index + 1).padStart(2, "0")}</span>
-              </div>
-              <h3>${panel.title}</h3>
-              <p>${panel.summary}</p>
-              <div className="deck-meta">
-                ${panel.sections.map((section) => html`<span>${section.label}</span>`)}
-              </div>
-              <button className="deck-action" type="button" onClick=${() => openPanel(panel.id)}>
-                Open Module
-              </button>
-            </article>
-          `
-        )}
-      </div>
-    </section>
-    ${activePanelConfig
-      ? html`
-          <div className="panel-overlay" role="dialog" aria-modal="true" onClick=${closePanel}>
-            <div
-              className="panel-card"
-              style=${{ "--panel-accent": activePanelConfig.accent }}
-              onClick=${(event) => event.stopPropagation()}
+      <div
+        className="carousel-stage"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Bleach chapter deck"
+      >
+        ${chapterConfig.map((chapter, index) => {
+          const state = index === activeChapter
+            ? "is-active"
+            : index === prevChapterIndex
+              ? "is-prev"
+              : index === nextChapterIndex
+                ? "is-next"
+                : "is-hidden";
+          return html`
+            <article
+              className=${`chapter-panel ${state}`}
+              style=${{ "--chapter-accent": chapter.accent }}
+              aria-hidden=${index === activeChapter ? "false" : "true"}
             >
-              <div className="panel-head">
-                <div className="panel-head-top">
-                  <div className="panel-head-copy">
-                    <span className="panel-tag">${activePanelConfig.tag}</span>
-                    <h2>${activePanelConfig.title}</h2>
-                    <p className="panel-subtitle">${activePanelConfig.summary}</p>
+              <div className="chapter-head">
+                <div className="chapter-head-top">
+                  <div className="chapter-head-copy">
+                    <span className="chapter-tag">${chapter.tag}</span>
+                    <h2>${chapter.title}</h2>
+                    <p className="chapter-subtitle">${chapter.summary}</p>
                   </div>
-                  <button className="panel-close" type="button" onClick=${closePanel}>
-                    Close
-                  </button>
+                  <span className="chapter-index">
+                    ${String(index + 1).padStart(2, "0")} / ${String(chapterCount).padStart(2, "0")}
+                  </span>
                 </div>
-                <div className="panel-nav">
-                  ${activePanelConfig.sections.map(
+                <div className="chapter-nav">
+                  ${chapter.sections.map(
                     (section) => html`
                       <button
-                        className="panel-chip"
+                        className="chapter-chip"
                         type="button"
-                        onClick=${() => jumpToPanelSection(section.id)}
+                        onClick=${() => jumpToChapterSection(section.id)}
                       >
                         ${section.label}
                       </button>
@@ -3027,13 +3026,30 @@ function App() {
                   )}
                 </div>
               </div>
-              <div className="panel-body" data-panel-body>
-                ${activePanelConfig.content()}
+              <div className="chapter-body">
+                ${chapter.content()}
               </div>
-            </div>
-          </div>
-        `
-      : null}
+            </article>
+          `;
+        })}
+      </div>
+      <div className="carousel-controls">
+        <button className="carousel-button" type="button" onClick=${goPrevChapter}>Prev</button>
+        <div className="carousel-dots">
+          ${chapterConfig.map(
+            (_, index) => html`
+              <button
+                className=${`carousel-dot${index === activeChapter ? " active" : ""}`}
+                type="button"
+                aria-label=${`Go to chapter ${index + 1}`}
+                onClick=${() => setActiveChapter(index)}
+              ></button>
+            `
+          )}
+        </div>
+        <button className="carousel-button" type="button" onClick=${goNextChapter}>Next</button>
+      </div>
+    </section>
 ${lightboxOpen
       ? html`
           <div className="lightbox" onClick=${() => setLightboxOpen(false)}>
