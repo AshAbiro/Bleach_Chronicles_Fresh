@@ -1256,6 +1256,7 @@ function App() {
       if (!chapterId) return;
       event.preventDefault();
       openChapter(chapterId, sectionId);
+      document.getElementById("hub")?.scrollIntoView({ behavior: "smooth", block: "start" });
       document.body.classList.remove("sidebar-open");
       document.getElementById("settings-panel")?.classList.remove("open");
       document.getElementById("overflow-menu")?.classList.remove("open");
@@ -1515,7 +1516,9 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const panels = document.querySelectorAll(".doc-panel");
+    const activePanel = document.querySelector(".chapter-panel.is-active");
+    const panels = activePanel ? activePanel.querySelectorAll(".doc-panel") : [];
+    const scrollRoot = activePanel?.querySelector(".chapter-body") ?? null;
     if (panels.length === 0) return undefined;
     const observer = new IntersectionObserver(
       (entries) => {
@@ -1531,7 +1534,7 @@ function App() {
           }
         });
       },
-      { threshold: 0.4 }
+      { root: scrollRoot, threshold: 0.4 }
     );
     panels.forEach((panel) => observer.observe(panel));
     return () => observer.disconnect();
@@ -1611,7 +1614,9 @@ function App() {
   }, [activeChapter]);
 
   useEffect(() => {
-    const counters = document.querySelectorAll("[data-count]");
+    const activePanel = document.querySelector(".chapter-panel.is-active");
+    const counters = activePanel ? activePanel.querySelectorAll("[data-count]") : [];
+    const scrollRoot = activePanel?.querySelector(".chapter-body") ?? null;
     if (counters.length === 0) return undefined;
     const animateCount = (element) => {
       if (element.dataset.counted === "true") return;
@@ -1644,7 +1649,7 @@ function App() {
           }
         });
       },
-      { threshold: 0.6 }
+      { root: scrollRoot, threshold: 0.6 }
     );
 
     counters.forEach((counter) => observer.observe(counter));
