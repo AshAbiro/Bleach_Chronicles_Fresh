@@ -1110,6 +1110,7 @@ function App() {
   const [quotePage, setQuotePage] = useState(1);
   const activeEra = timelineData[activeEraIndex];
   const activeGallery = galleryData[galleryIndex];
+  const featuredGallery = galleryData.slice(0, 3);
   const activeNode = mapNodes.find((node) => node.id === activeNodeId) ?? mapNodes[0];
   const quotesPerPage = 3;
   const totalQuotePages = Math.max(1, Math.ceil(quoteData.length / quotesPerPage));
@@ -1274,6 +1275,7 @@ function App() {
     const sidebarBackdrop = document.querySelector(".sidebar-backdrop");
     const settingsToggle = document.querySelector("[data-settings-toggle]");
     const settingsPanel = document.getElementById("settings-panel");
+    const cyberToggle = document.getElementById("toggle-cyberpunk");
     const settingsClose = document.querySelector("[data-settings-close]");
     const overflowToggle = document.querySelector("[data-overflow-toggle]");
     const overflowMenu = document.getElementById("overflow-menu");
@@ -1282,6 +1284,7 @@ function App() {
     const motionToggle = document.getElementById("toggle-motion");
     const bgmToggle = document.getElementById("toggle-bgm");
     const bgmAudio = document.getElementById("bgm-audio");
+    const audioStatus = document.getElementById("audio-status");
     const bassVolume = document.getElementById("bass-volume");
     const bassCueAudio = document.getElementById("bass-cue-audio");
 
@@ -1352,6 +1355,11 @@ function App() {
 
     const applyPrefs = (options = {}) => {
       const { allowPlay = true } = options;
+      if (cyberToggle) {
+        const cyberValue = cyberToggle.checked;
+        body.classList.toggle("cyberpunk", cyberValue);
+        localStorage.setItem("bleach.pref.cyberpunk", cyberValue ? "true" : "false");
+      }
       if (jpToggle) {
         const jpValue = jpToggle.checked;
         body.classList.toggle("jp-muted", !jpValue);
@@ -1370,6 +1378,7 @@ function App() {
       if (bgmToggle && bgmAudio) {
         const bgmValue = bgmToggle.checked;
         localStorage.setItem("bleach.pref.bgm", bgmValue ? "true" : "false");
+        if (audioStatus) audioStatus.classList.toggle("active", bgmValue);
         if (bgmValue) {
           if (allowPlay) {
             playBgm();
@@ -1391,6 +1400,10 @@ function App() {
     };
 
     const restorePrefs = () => {
+      if (cyberToggle) {
+        const stored = localStorage.getItem("bleach.pref.cyberpunk");
+        cyberToggle.checked = stored === null ? true : stored === "true";
+      }
       if (jpToggle) {
         const stored = localStorage.getItem("bleach.pref.jp");
         jpToggle.checked = stored !== "false";
@@ -1478,6 +1491,7 @@ function App() {
     overflowToggle.addEventListener("click", onOverflowToggle);
     overflowMenu.addEventListener("click", onOverflowAction);
 
+    if (cyberToggle) cyberToggle.addEventListener("change", applyPrefs);
     if (jpToggle) jpToggle.addEventListener("change", applyPrefs);
     if (contrastToggle) contrastToggle.addEventListener("change", applyPrefs);
     if (motionToggle) motionToggle.addEventListener("change", applyPrefs);
@@ -1503,6 +1517,7 @@ function App() {
       if (settingsClose) settingsClose.removeEventListener("click", onSettingsClose);
       overflowToggle.removeEventListener("click", onOverflowToggle);
       overflowMenu.removeEventListener("click", onOverflowAction);
+      if (cyberToggle) cyberToggle.removeEventListener("change", applyPrefs);
       if (jpToggle) jpToggle.removeEventListener("change", applyPrefs);
       if (contrastToggle) contrastToggle.removeEventListener("change", applyPrefs);
       if (motionToggle) motionToggle.removeEventListener("change", applyPrefs);
@@ -1545,11 +1560,14 @@ function App() {
     const navLinks = Array.from(document.querySelectorAll(".nav-links a[href^=\"#\"]"));
     const activePanel = document.querySelector(".chapter-panel.is-active");
     const scrollContainer = activePanel?.querySelector(".chapter-body");
-    const scrollTarget = scrollContainer ?? window;
-    if (!activePanel || navLinks.length === 0) return undefined;
+    if (navLinks.length === 0) return undefined;
     const sections = navLinks
-      .map((link) => activePanel.querySelector(link.getAttribute("href")))
-      .filter((section) => section instanceof HTMLElement);
+      .map((link) => document.querySelector(link.getAttribute("href")))
+      .filter((section) => section instanceof HTMLElement)
+      .filter((section) => {
+        const panel = section.closest(".chapter-panel");
+        return !panel || panel.classList.contains("is-active");
+      });
     if (sections.length === 0) return undefined;
     let activeId = null;
 
@@ -1570,10 +1588,7 @@ function App() {
     const updateFromScroll = () => {
       let bestSection = sections[0];
       let bestDistance = Number.POSITIVE_INFINITY;
-      const containerRect = scrollContainer?.getBoundingClientRect();
-      const containerTop = containerRect ? containerRect.top : 0;
-      const containerHeight = containerRect ? containerRect.height : window.innerHeight;
-      const targetY = containerTop + containerHeight * 0.25;
+      const targetY = window.innerHeight * 0.25;
       sections.forEach((section) => {
         const rect = section.getBoundingClientRect();
         const distance = Math.abs(rect.top - targetY);
@@ -1599,16 +1614,18 @@ function App() {
           setActive(bestEntry.target.id);
         }
       },
-      { root: scrollContainer ?? null, rootMargin: "-15% 0px -55% 0px", threshold: [0.2, 0.4, 0.6, 0.8] }
+      { rootMargin: "-15% 0px -55% 0px", threshold: [0.2, 0.4, 0.6, 0.8] }
     );
 
     sections.forEach((section) => observer.observe(section));
     updateFromScroll();
-    scrollTarget.addEventListener("scroll", updateFromScroll, { passive: true });
+    window.addEventListener("scroll", updateFromScroll, { passive: true });
+    if (scrollContainer) scrollContainer.addEventListener("scroll", updateFromScroll, { passive: true });
     window.addEventListener("resize", updateFromScroll);
     return () => {
       observer.disconnect();
-      scrollTarget.removeEventListener("scroll", updateFromScroll);
+      window.removeEventListener("scroll", updateFromScroll);
+      if (scrollContainer) scrollContainer.removeEventListener("scroll", updateFromScroll);
       window.removeEventListener("resize", updateFromScroll);
     };
   }, [activeChapter]);
@@ -2122,8 +2139,8 @@ function App() {
       <p className="section-subtitle">Detailed arc-by-arc overview with spoilers.</p>
       <div className="arc-list">
         ${arcData.map(
-          (arc) => html`
-            <div className="arc">
+          (arc, index) => html`
+            <div className="arc" data-label=${`ARC ${String(index + 1).padStart(2, "0")}`} data-status="ACTIVE">
               <div className="arc-media">
                 <img
                   className="media-image vfx-drift"
@@ -2949,7 +2966,8 @@ function App() {
         decoding="async"
       />
       <div className="hero-copy">
-        <span className="intro-label intro-burst">INTRODUCTION</span>
+        <span className="system-label">MODULE 01 / INTRO</span>
+        <span className="intro-label intro-burst">BLEACH CHRONICLES</span>
         <span className="jp-accent" aria-hidden="true"></span>
         <h1 className="hero-title">Bleach Chronicles</h1>
         <p className="intro-lede">
@@ -2962,11 +2980,11 @@ function App() {
           <p className="intro-line delay-3">The journey begins now.</p>
         </div>
         <div className="button-row hero-actions">
-          <a className="btn primary" href="#documentary">Watch the Reel</a>
-          <a className="btn ghost" href="#story">Enter the Story</a>
+          <a className="btn primary" href="#hub">Enter Codex</a>
+          <a className="btn ghost" href="#documentary">Watch the Reel</a>
         </div>
       </div>
-      <div className="hero-card hero-brief">
+      <div className="hero-card hero-brief cyber-panel">
         <p className="tag">Series Briefing</p>
         <h3>Bleach Overview</h3>
         <p>Ichigo awakens as a Substitute Soul Reaper and is pulled into wars across realms.</p>
@@ -2974,10 +2992,94 @@ function App() {
         <p>Allies mobilized: Rukia, Uryu, Orihime, Gotei 13.</p>
       </div>
       <div className="hero-prompt">
-        <span>Scroll to access the holo-carousel hub.</span>
+        <span>Scroll to access the cyberpunk command modules.</span>
       </div>
     </section>
 
+    <section className="section telemetry-strip" id="telemetry">
+      <div className="section-head">
+        <p className="system-label">MODULE 02 / STATUS</p>
+        <h2 className="section-title">Power Index</h2>
+        <p className="section-subtitle">Live telemetry from the Thousand-Year Blood War front.</p>
+      </div>
+      <div className="telemetry-grid">
+        <div className="telemetry-item">
+          <span className="telemetry-label">CAPTAINS ENGAGED</span>
+          <span className="telemetry-value">13</span>
+          <span className="telemetry-status is-alert">ACTIVE</span>
+        </div>
+        <div className="telemetry-item">
+          <span className="telemetry-label">QUINCY PORTALS</span>
+          <span className="telemetry-value">ONLINE</span>
+          <span className="telemetry-status">STABLE</span>
+        </div>
+        <div className="telemetry-item">
+          <span className="telemetry-label">BLOOD WAR</span>
+          <span className="telemetry-value">ESCALATING</span>
+          <span className="telemetry-status is-alert">ALERT</span>
+        </div>
+      </div>
+    </section>
+
+    <section className="section featured-modules" id="featured">
+      <p className="system-label">MODULE 03 / OVERVIEW</p>
+      <h2 className="section-title">Featured Modules</h2>
+      <p className="section-subtitle">Core dossiers distilled for first contact. Tap to unlock the full archive.</p>
+      <div className="feature-grid">
+        <article className="feature-card">
+          <p className="micro-label">ARC FILES</p>
+          <h3>Arc Guide</h3>
+          <p>Six arcs mapped from Karakura to the Blood War climax.</p>
+          <a className="btn ghost" href="#arcs">Open Arcs</a>
+        </article>
+        <article className="feature-card">
+          <p className="micro-label">PERSONNEL</p>
+          <h3>Character Matrix</h3>
+          <p>Captains, Quincy, allies, and rival factions tracked in one grid.</p>
+          <a className="btn ghost" href="#characters">Open Characters</a>
+        </article>
+        <article className="feature-card">
+          <p className="micro-label">DATASTREAM</p>
+          <h3>Arc Timeline</h3>
+          <p>Chronological beats, premieres, and turning points.</p>
+          <a className="btn ghost" href="#timeline">Open Timeline</a>
+        </article>
+      </div>
+    </section>
+
+    <section className="section showcase" id="showcase">
+      <p className="system-label">MODULE 04 / SHOWCASE</p>
+      <h2 className="section-title">Neon Showcase</h2>
+      <p className="section-subtitle">Curated stills from the saga, tuned for the cyberpunk archive.</p>
+      <div className="showcase-grid">
+                ${featuredGallery.map((item) => html`
+          <article className="showcase-card">
+            <div className="showcase-media">
+              <img className="media-image" src=${item.image} alt=${item.title} loading="lazy" decoding="async" />
+            </div>
+            <div className="showcase-meta">
+              <span className="micro-label">${item.title}</span>
+              <strong>${item.detail}</strong>
+            </div>
+          </article>
+        `)}
+      </div>
+      <div className="button-row">
+        <a className="btn ghost" href="#gallery">Open Gallery</a>
+      </div>
+    </section>
+
+    <section className="section streaming-cta" id="streaming-cta">
+      <div className="cta-panel">
+        <p className="system-label">MODULE 05 / STREAM</p>
+        <h2 className="section-title">Streaming Uplink</h2>
+        <p className="section-subtitle">Jump into official streaming hubs and the OST vault.</p>
+        <div className="button-row">
+          <a className="btn primary" href="#streaming">Open Streaming</a>
+          <a className="btn ghost" href="#ost">Open OST</a>
+        </div>
+      </div>
+    </section>
     <section className="section holo-carousel" id="hub">
       <div className="carousel-intro">
         <p className="deck-eyebrow">Holo-Carousel Hub</p>

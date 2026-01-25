@@ -12,38 +12,37 @@
   <link rel="stylesheet" href="assets/css/style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Sans+JP:wght@700;800&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700;800&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
 </head>
-<body>
+<body class="cyberpunk">
   <a class="skip-link" href="#hub">Skip to content</a>
-  <div class="bg-glow"></div>
+  <div class="cyberpunk-bg" aria-hidden="true">
+    <div class="bg-fog"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-noise"></div>
+  </div>
   <header class="site-header">
     <nav class="nav">
       <div class="brand">Bleach Chronicles</div>
       <div class="nav-links">
         <a href="#tybw">Intro</a>
-        <a href="#hub">Hub</a>
-        <a href="#documentary">Reel</a>
-        <a href="#story">Story</a>
-        <a href="#arcs">Arcs</a>
-        <a href="#spotlights">Spotlights</a>
-        <a href="#timeline">Timeline</a>
-        <a href="#episodes">Episodes</a>
-        <a href="#ost">OST</a>
-        <a href="#characters">Characters</a>
-        <a href="#tracker">Tracker</a>
-        <a href="#codex">Codex</a>
-        <a href="#map">Map</a>
-        <a href="#factions">Factions</a>
-        <a href="#staff">Staff</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#quotes">Quotes</a>
-        <a href="#quiz">Quiz</a>
-        <a href="#streaming">Streaming</a>
+        <a href="#telemetry">Status</a>
+        <a href="#featured">Modules</a>
+        <a href="#showcase">Gallery</a>
+        <a href="#streaming-cta">Streaming</a>
+        <a href="#hub">Codex</a>
         <a href="#credits">Credits</a>
         <a href="#privacy">Privacy</a>
       </div>
+      <div class="system-indicators">
+        <span>MODE: NIGHT</span>
+        <span>SIGNAL: OK</span>
+      </div>
       <div class="nav-actions">
+        <a class="nav-cta" href="#hub">Enter Codex</a>
+        <div class="audio-status" id="audio-status" aria-live="polite">
+          Now Playing: TYBW Signal
+        </div>
         <button class="icon-button menu-toggle" type="button" data-menu-toggle aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -76,6 +75,10 @@
             </button>
           </div>
           <label class="toggle">
+            <input type="checkbox" id="toggle-cyberpunk" checked />
+            <span>Cyberpunk mode</span>
+          </label>
+          <label class="toggle">
             <input type="checkbox" id="toggle-jp" checked />
             <span>Show JP accents</span>
           </label>
@@ -88,7 +91,7 @@
             <span>Reduce motion</span>
           </label>
           <label class="toggle">
-            <input type="checkbox" id="toggle-bgm" checked />
+            <input type="checkbox" id="toggle-bgm" />
             <span>Background music</span>
           </label>
           <label class="range-control">
@@ -111,17 +114,11 @@
     </div>
     <nav class="sidebar-links">
       <a href="#tybw">Intro</a>
-      <a href="#hub">Hub</a>
-      <a href="#documentary">Reel</a>
-      <a href="#story">Story</a>
-      <a href="#staff">Staff & Cast</a>
-      <a href="#characters">Characters</a>
-      <a href="#timeline">Timeline</a>
-      <a href="#episodes">Episodes</a>
-      <a href="#map">Map</a>
-      <a href="#gallery">Gallery</a>
-      <a href="#quotes">Quotes</a>
-      <a href="#streaming">Streaming</a>
+      <a href="#telemetry">Status</a>
+      <a href="#featured">Modules</a>
+      <a href="#showcase">Gallery</a>
+      <a href="#streaming-cta">Streaming</a>
+      <a href="#hub">Codex</a>
       <a href="#credits">Credits</a>
       <a href="#privacy">Privacy</a>
     </nav>
