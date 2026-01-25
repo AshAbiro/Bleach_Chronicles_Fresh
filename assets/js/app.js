@@ -243,6 +243,28 @@ const wallpaperData = [
   }
 ];
 
+const galleryItems = [
+  ...galleryData,
+  ...wallpaperData.map((wallpaper) => ({
+    title: `${wallpaper.title} Live`,
+    detail: wallpaper.detail,
+    video: wallpaper.file
+  }))
+];
+
+const heroWallpaper = wallpaperData[0];
+
+const getCharacterWallpaper = (name) => {
+  const value = name.toLowerCase();
+  if (value.includes("ichigo")) return wallpaperData[0]?.file;
+  if (value.includes("aizen")) return wallpaperData[4]?.file;
+  if (value.includes("byakuya")) return wallpaperData[6]?.file;
+  if (value.includes("rukia")) return wallpaperData[7]?.file;
+  if (value.includes("yamamoto")) return wallpaperData[8]?.file;
+  return null;
+};
+
+
 
 const tybwHeroSlides = [
   {
@@ -1158,7 +1180,7 @@ function App() {
   // Focus section removed.
   const [quotePage, setQuotePage] = useState(1);
   const activeEra = timelineData[activeEraIndex];
-  const activeGallery = galleryData[galleryIndex];
+  const activeGallery = galleryItems[galleryIndex] ?? galleryItems[0];
   const featuredGallery = galleryData.slice(0, 3);
   const activeNode = mapNodes.find((node) => node.id === activeNodeId) ?? mapNodes[0];
   const quotesPerPage = 3;
@@ -1167,8 +1189,8 @@ function App() {
   const pagedQuotes = quoteData.slice((safeQuotePage - 1) * quotesPerPage, safeQuotePage * quotesPerPage);
   const showNextEra = () => setActiveEraIndex((index) => (index + 1) % timelineData.length);
   const showPrevEra = () => setActiveEraIndex((index) => (index - 1 + timelineData.length) % timelineData.length);
-  const showNextGallery = () => setGalleryIndex((index) => (index + 1) % galleryData.length);
-  const showPrevGallery = () => setGalleryIndex((index) => (index - 1 + galleryData.length) % galleryData.length);
+  const showNextGallery = () => setGalleryIndex((index) => (index + 1) % galleryItems.length);
+  const showPrevGallery = () => setGalleryIndex((index) => (index - 1 + galleryItems.length) % galleryItems.length);
   const openLightbox = (index) => {
     setGalleryIndex(index);
     setLightboxOpen(true);
@@ -2395,7 +2417,9 @@ function App() {
         ${filteredCharacters.length === 0
           ? html`<div className="card">No matches. Try a different filter.</div>`
           : filteredCharacters.map(
-              (character) => html`
+              (character) => {
+                const wallpaperFile = getCharacterWallpaper(character.name);
+                return html`
                 <div
                   className="card character-card"
                   role="button"
@@ -2408,6 +2432,17 @@ function App() {
                     }
                   }}
                 >
+                  ${wallpaperFile ? html`
+                    <video
+                      className="character-video"
+                      src=${encodeURI(wallpaperFile)}
+                      muted
+                      loop
+                      playsinline
+                      autoplay
+                      preload="metadata"
+                    ></video>
+                  ` : null}
                   <div className="character-head">
                     <p className="tag">${character.role}</p>
                     <span className="badge">${character.faction}</span>
@@ -2417,7 +2452,8 @@ function App() {
                   <p className="character-summary">${character.summary}</p>
                 </div>
               `
-            )}
+            }
+          )}
       </div>
     </section>
 <section className="section" id="tracker">
@@ -2717,13 +2753,27 @@ function App() {
             }
           }}
         >
-          <img
-            className="media-image vfx-drift"
-            src=${activeGallery.image}
-            alt=${`${activeGallery.title} - ${activeGallery.detail}`}
-            loading="lazy"
-            decoding="async"
-          />
+          ${activeGallery.video
+            ? html`
+                <video
+                  className="media-image vfx-drift"
+                  src=${encodeURI(activeGallery.video)}
+                  muted
+                  loop
+                  playsinline
+                  autoplay
+                  preload="metadata"
+                ></video>
+              `
+            : html`
+                <img
+                  className="media-image vfx-drift"
+                  src=${activeGallery.image}
+                  alt=${`${activeGallery.title} - ${activeGallery.detail}`}
+                  loading="lazy"
+                  decoding="async"
+                />
+              `}
         </div>
         <div className="spotlight-info">
           <p className="tag">Featured Frame</p>
@@ -2739,7 +2789,7 @@ function App() {
         </div>
       </div>
       <div className="gallery">
-        ${galleryData.map(
+        ${galleryItems.map(
           (item, index) => html`
             <div
               className="gallery-tile"
@@ -2753,13 +2803,27 @@ function App() {
                 }
               }}
             >
-              <img
-                className="media-image vfx-drift"
-                src=${item.image}
-                alt=${`${item.title} - ${item.detail}`}
-                loading="lazy"
-                decoding="async"
-              />
+              ${item.video
+                ? html`
+                    <video
+                      className="media-image vfx-drift"
+                      src=${encodeURI(item.video)}
+                      muted
+                      loop
+                      playsinline
+                      autoplay
+                      preload="metadata"
+                    ></video>
+                  `
+                : html`
+                    <img
+                      className="media-image vfx-drift"
+                      src=${item.image}
+                      alt=${`${item.title} - ${item.detail}`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  `}
               <div className="gallery-label">
                 ${item.title}
                 <span>${item.detail}</span>
@@ -2989,6 +3053,15 @@ function App() {
     <div className="blood-cursor" aria-hidden="true"></div>
     <section className="hero tybw-hero" id="tybw">
       <div className="hero-visuals hero-reel" aria-hidden="true">
+      <video
+        className="hero-wallpaper"
+        src=${encodeURI(heroWallpaper?.file ?? "")}
+        muted
+        loop
+        playsinline
+        autoplay
+        preload="metadata"
+      ></video>
         ${tybwHeroSlides.map(
           (slide, index) => html`
             <div className="reel-slide" style=${{ "--delay": `${index * 6}s` }}>
@@ -3117,37 +3190,10 @@ function App() {
         <a className="btn ghost" href="#gallery">Open Gallery</a>
       </div>
     </section>
-
-    <section className="section wallpapers" id="wallpapers">
-      <p className="system-label">MODULE 05 / LIVE WALLPAPERS</p>
-      <h2 className="section-title">Live Wallpaper Vault</h2>
-      <p className="section-subtitle">Ambient motion loops pulled from your live wallpaper archive.</p>
-      <div className="wallpaper-grid">
-                ${wallpaperData.map((wallpaper) => html`
-          <article className="wallpaper-card">
-            <div className="wallpaper-media">
-              <video
-                className="wallpaper-video"
-                src=${encodeURI(wallpaper.file)}
-                muted
-                loop
-                playsinline
-                autoplay
-                preload="metadata"
-              ></video>
-              <div className="wallpaper-overlay">
-                <span className="micro-label">${wallpaper.detail}</span>
-                <strong>${wallpaper.title}</strong>
-              </div>
-            </div>
-          </article>
-        `)}
-      </div>
-    </section>
-
+
     <section className="section streaming-cta" id="streaming-cta">
       <div className="cta-panel">
-        <p className="system-label">MODULE 06 / STREAM</p>
+        <p className="system-label">MODULE 05 / STREAM</p>
         <h2 className="section-title">Streaming Uplink</h2>
         <p className="section-subtitle">Jump into official streaming hubs and the OST vault.</p>
         <div className="button-row">
