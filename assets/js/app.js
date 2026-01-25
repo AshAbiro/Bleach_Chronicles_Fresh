@@ -1,5 +1,27 @@
-ï»¿const { useEffect, useMemo, useRef, useState } = React;
+const { useEffect, useMemo, useRef, useState } = React;
 const html = htm.bind(React.createElement);
+
+const panelSectionMap = {
+  documentary: "reel",
+  story: "story",
+  arcs: "story",
+  timeline: "story",
+  episodes: "story",
+  spotlights: "characters",
+  characters: "characters",
+  tracker: "characters",
+  codex: "lore",
+  map: "lore",
+  factions: "lore",
+  staff: "studio",
+  quotes: "studio",
+  credits: "studio",
+  ost: "media",
+  gallery: "media",
+  streaming: "media",
+  quiz: "extras",
+  privacy: "extras"
+};
 
 const arcData = [
   {
@@ -710,14 +732,14 @@ const episodeGuide = [
   {
     arc: "Arrancar: The Arrival",
     range: "Episodes 110-131",
-    focus: "Aizenâ€™s Arrancar arrive and raise the stakes.",
+    focus: "Aizen’s Arrancar arrive and raise the stakes.",
     highlights: ["Arrancar debut", "Visored hints"],
     image: "assets/images/episode-posters/arrancar-arrival.png"
   },
   {
     arc: "Arrancar: Hueco Mundo Sneak Entry",
     range: "Episodes 132-151",
-    focus: "Ichigoâ€™s team enters Hueco Mundo to rescue Orihime.",
+    focus: "Ichigo’s team enters Hueco Mundo to rescue Orihime.",
     highlights: ["Hueco Mundo entry", "Rescue pursuit"]
   },
   {
@@ -730,7 +752,7 @@ const episodeGuide = [
     arc: "The New Captain Shusuke Amagai",
     range: "Episodes 168-189",
     focus: "A new captain arrives with hidden motives.",
-    highlights: ["Internal tension", "Amagaiâ€™s secret"]
+    highlights: ["Internal tension", "Amagai’s secret"]
   },
   {
     arc: "Arrancar vs. Shinigami",
@@ -742,7 +764,7 @@ const episodeGuide = [
     arc: "The Past",
     range: "Episodes 206-212",
     focus: "The Visored origin story and past revelations.",
-    highlights: ["Hollowfied captains", "Aizenâ€™s experiments"]
+    highlights: ["Hollowfied captains", "Aizen’s experiments"]
   },
   {
     arc: "Arrancar: Decisive Battle of Karakura",
@@ -765,7 +787,7 @@ const episodeGuide = [
   {
     arc: "Arrancar: Downfall",
     range: "Episodes 266-316",
-    focus: "Aizenâ€™s forces collapse as Ichigoâ€™s final power awakens.",
+    focus: "Aizen’s forces collapse as Ichigo’s final power awakens.",
     highlights: ["Aizen showdown", "Final Getsuga"]
   },
   {
@@ -801,7 +823,7 @@ const episodeGuide = [
   {
     arc: "TYBW: The Calamity",
     range: "Episodes 407+",
-    focus: "The final cour builds toward Ichigoâ€™s last battle.",
+    focus: "The final cour builds toward Ichigo’s last battle.",
     highlights: ["Final warfront", "Legacy conclusion"]
   }
 ];
@@ -1043,6 +1065,8 @@ function App() {
   const [roleFilter, setRoleFilter] = useState("All");
   const [factionFilter, setFactionFilter] = useState("All");
   const [selectedCharacter, setSelectedCharacter] = useState(null);
+  const [activePanel, setActivePanel] = useState(null);
+  const [panelAnchor, setPanelAnchor] = useState(null);
   const [codexQuery, setCodexQuery] = useState("");
   const [activeNodeId, setActiveNodeId] = useState(mapNodes[0].id);
   const [trackerProgress, setTrackerProgress] = useState({});
@@ -1085,6 +1109,21 @@ function App() {
   const openLightbox = (index) => {
     setGalleryIndex(index);
     setLightboxOpen(true);
+  };
+  const openPanel = (panelId, anchorId = null) => {
+    setActivePanel(panelId);
+    setPanelAnchor(anchorId);
+  };
+  const closePanel = () => {
+    setActivePanel(null);
+    setPanelAnchor(null);
+  };
+  const jumpToPanelSection = (sectionId) => {
+    const panelBody = document.querySelector("[data-panel-body]");
+    const target = panelBody?.querySelector(`#${sectionId}`);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
   const enableAudio = async () => {
     const audio = resolveBassCue();
@@ -1154,7 +1193,7 @@ function App() {
   }, [quizComplete, quizScore, bestScore]);
 
   useEffect(() => {
-    const overlayOpen = lightboxOpen || selectedCharacter;
+    const overlayOpen = lightboxOpen || selectedCharacter || activePanel;
     if (!overlayOpen) {
       document.body.style.overflow = "";
       return undefined;
@@ -1164,6 +1203,8 @@ function App() {
       if (event.key === "Escape") {
         setLightboxOpen(false);
         setSelectedCharacter(null);
+        setActivePanel(null);
+        setPanelAnchor(null);
       }
       if (!lightboxOpen) return;
       if (event.key === "ArrowRight") {
@@ -1178,7 +1219,35 @@ function App() {
       window.removeEventListener("keydown", handleKey);
       document.body.style.overflow = "";
     };
-  }, [lightboxOpen, selectedCharacter]);
+  }, [lightboxOpen, selectedCharacter, activePanel]);
+
+  useEffect(() => {
+    if (!activePanel || !panelAnchor) return;
+    requestAnimationFrame(() => {
+      jumpToPanelSection(panelAnchor);
+    });
+  }, [activePanel, panelAnchor]);
+
+  useEffect(() => {
+    const handleAnchorClick = (event) => {
+      const link = event.target?.closest?.('a[href^="#"]');
+      if (!link) return;
+      const href = link.getAttribute("href");
+      if (!href || href === "#") return;
+      const sectionId = href.replace("#", "");
+      if (sectionId === "tybw" || sectionId === "deck") return;
+      const panelId = panelSectionMap[sectionId];
+      if (!panelId) return;
+      event.preventDefault();
+      openPanel(panelId, sectionId);
+      document.body.classList.remove("sidebar-open");
+      document.getElementById("settings-panel")?.classList.remove("open");
+      document.getElementById("overflow-menu")?.classList.remove("open");
+    };
+
+    document.addEventListener("click", handleAnchorClick);
+    return () => document.removeEventListener("click", handleAnchorClick);
+  }, []);
 
   useEffect(() => {
     const body = document.body;
@@ -1450,7 +1519,7 @@ function App() {
     );
     panels.forEach((panel) => observer.observe(panel));
     return () => observer.disconnect();
-  }, [audioEnabled]);
+  }, [audioEnabled, activePanel]);
 
   useEffect(() => {
     const navContainer = document.querySelector(".nav-links");
@@ -1558,7 +1627,7 @@ function App() {
 
     counters.forEach((counter) => observer.observe(counter));
     return () => observer.disconnect();
-  }, []);
+  }, [activePanel]);
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -1642,7 +1711,7 @@ function App() {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [activePanel]);
 
   useEffect(() => {
     const reel = document.querySelector(".doc-reel");
@@ -1692,7 +1761,7 @@ function App() {
       reel.removeEventListener("touchstart", onTouchStart);
       reel.removeEventListener("touchend", onTouchEnd);
     };
-  }, []);
+  }, [activePanel]);
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -1843,66 +1912,8 @@ function App() {
     }
   };
 
-  return html`
-    <div className="blood-cursor" aria-hidden="true"></div>
-    <section className="hero tybw-hero" id="tybw">
-      <div className="hero-visuals hero-reel" aria-hidden="true">
-        ${tybwHeroSlides.map(
-          (slide, index) => html`
-            <div className="reel-slide" style=${{ "--delay": `${index * 6}s` }}>
-              <img
-                className="hero-layer reel-image"
-                data-parallax
-                data-speed=${(0.04 + index * 0.01).toFixed(2)}
-                src=${slide.image}
-                alt=${slide.alt}
-                loading="eager"
-                decoding="async"
-              />
-            </div>
-          `
-        )}
-      </div>
-      <img
-        className="hero-figure hero-layer"
-        data-parallax
-        data-speed="0.12"
-        src="assets/images/gallery/ichigo hero.jpg"
-        alt="Ichigo Kurosaki charging into battle"
-        loading="eager"
-        decoding="async"
-      />
-      <div className="hero-copy">
-        <span className="intro-label intro-burst">INTRODUCTION</span>
-        <span className="jp-accent" aria-hidden="true"></span>
-        <h1 className="hero-title">Bleach Chronicles</h1>
-        <p className="intro-lede">
-          From Karakura Town to Soul Society and Hueco Mundo, Bleach follows Ichigo Kurosaki as he learns the
-          weight of protecting both the living and the dead.
-        </p>
-        <div className="intro-lines">
-          <p className="intro-line delay-1">130M+ manga copies sold worldwide.</p>
-          <p className="intro-line delay-2">366 episodes carved the anime legacy.</p>
-          <p className="intro-line delay-3">The journey begins now.</p>
-        </div>
-        <div className="button-row hero-actions">
-          <a className="btn primary" href="#documentary">Watch the Reel</a>
-          <a className="btn ghost" href="#story">Enter the Story</a>
-        </div>
-      </div>
-      <div className="hero-card hero-brief">
-        <p className="tag">Series Briefing</p>
-        <h3>Bleach Overview</h3>
-        <p>Ichigo awakens as a Substitute Soul Reaper and is pulled into wars across realms.</p>
-        <p>Frontlines: Karakura Town, Soul Society, Hueco Mundo.</p>
-        <p>Allies mobilized: Rukia, Uryu, Orihime, Gotei 13.</p>
-      </div>
-      <div className="hero-prompt">
-        <span>Scroll to continue the documentary reel.</span>
-      </div>
-    </section>
-
-    <section className="section doc-reel" id="documentary">
+  const renderReel = () => html`
+<section className="section doc-reel" id="documentary">
       <div className="doc-intro-header">
         <h2 className="section-title">Bleach Documentary Reel</h2>
         <p className="section-subtitle">
@@ -2013,8 +2024,10 @@ function App() {
         </div>
       </article>
     </section>
+  `;
 
-    <section className="section" id="story">
+  const renderStoryModule = () => html`
+<section className="section" id="story">
       <h2 className="section-title">Story & Themes</h2>
       <p className="section-subtitle">
         Bleach follows Ichigo Kurosaki, a teenager who inherits Soul Reaper powers and protects the
@@ -2092,8 +2105,7 @@ function App() {
         </div>
       </div>
     </section>
-
-    <section className="section" id="arcs">
+<section className="section" id="arcs">
       <h2 className="section-title">Arc Guide</h2>
       <p className="section-subtitle">Detailed arc-by-arc overview with spoilers.</p>
       <div className="arc-list">
@@ -2121,37 +2133,7 @@ function App() {
         )}
       </div>
     </section>
-
-    <section className="section" id="spotlights">
-      <h2 className="section-title">Character Spotlights</h2>
-      <p className="section-subtitle">
-        Hover to feel the pressure of their aura and relive defining moments.
-      </p>
-      <div className="spotlight-grid">
-        ${spotlightCharacters.map(
-          (character) => html`
-            <article className="spotlight-card" style=${{ "--aura-color": character.aura }}>
-              <div className="spotlight-portrait">
-                <img
-                  className="spotlight-portrait-image"
-                  src=${character.image}
-                  alt=${`Portrait of ${character.name}`}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div className="spotlight-copy">
-                <p className="tag">${character.role}</p>
-                <h3>${character.name}</h3>
-                <p>${character.power}</p>
-              </div>
-            </article>
-          `
-        )}
-      </div>
-    </section>
-
-    <section className="section" id="timeline">
+<section className="section" id="timeline">
       <h2 className="section-title">Arc Timeline</h2>
       <p className="section-subtitle">Track the key beats across each phase (spoilers).</p>
       <div className="timeline">
@@ -2214,8 +2196,7 @@ function App() {
         </div>
       </div>
     </section>
-
-    <section className="section" id="episodes">
+<section className="section" id="episodes">
       <h2 className="section-title">Episode Guide</h2>
       <p className="section-subtitle">Spoiler-heavy highlights for each major arc.</p>
       <div className="episode-grid">
@@ -2246,60 +2227,38 @@ function App() {
         )}
       </div>
     </section>
+  `;
 
-    <section className="section" id="tracker">
-      <h2 className="section-title">Episode Tracker</h2>
-      <p className="section-subtitle">Track your progress across the major arcs. Progress saves locally.</p>
-      <div className="tracker-summary">
-        <div>
-          <strong>${trackerStats.watched}</strong> of <strong>${trackerStats.total}</strong> episodes watched
-        </div>
-        <div className="tracker-bar">
-          <span style=${{ width: `${Math.round((trackerStats.watched / trackerStats.total) * 100)}%` }}></span>
-        </div>
-        <button className="btn ghost" type="button" onClick=${resetTracker}>Reset Progress</button>
-      </div>
-      <div className="tracker-grid">
-        ${trackerArcs.map((arc) => {
-          const hasTotal = arc.total > 0;
-          const watched = hasTotal ? Math.min(trackerProgress[arc.id] ?? 0, arc.total) : 0;
-          const percent = hasTotal ? Math.round((watched / arc.total) * 100) : 0;
-          const badgeText = hasTotal ? `${percent}%` : "TBD";
-          return html`
-            <div className="tracker-card">
-              <div className="tracker-head">
-                <div>
-                  <h3>${arc.label}</h3>
-                  <span>${arc.range}</span>
-                </div>
-                <span className="badge">${badgeText}</span>
+  const renderCharactersModule = () => html`
+<section className="section" id="spotlights">
+      <h2 className="section-title">Character Spotlights</h2>
+      <p className="section-subtitle">
+        Hover to feel the pressure of their aura and relive defining moments.
+      </p>
+      <div className="spotlight-grid">
+        ${spotlightCharacters.map(
+          (character) => html`
+            <article className="spotlight-card" style=${{ "--aura-color": character.aura }}>
+              <div className="spotlight-portrait">
+                <img
+                  className="spotlight-portrait-image"
+                  src=${character.image}
+                  alt=${`Portrait of ${character.name}`}
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
-              <div className="tracker-bar">
-                <span style=${{ width: `${percent}%` }}></span>
+              <div className="spotlight-copy">
+                <p className="tag">${character.role}</p>
+                <h3>${character.name}</h3>
+                <p>${character.power}</p>
               </div>
-              <div className="tracker-controls">
-                ${hasTotal
-                  ? html`
-                      <button className="btn ghost" type="button" onClick=${() => updateTracker(arc.id, watched - 1)}>
-                        -
-                      </button>
-                      <span>${watched} / ${arc.total}</span>
-                      <button className="btn ghost" type="button" onClick=${() => updateTracker(arc.id, watched + 1)}>
-                        +
-                      </button>
-                      <button className="btn primary" type="button" onClick=${() => updateTracker(arc.id, arc.total)}>
-                        Complete
-                      </button>
-                    `
-                  : html`<span className="tag">Episodes TBD</span>`}
-              </div>
-            </div>
-          `;
-        })}
+            </article>
+          `
+        )}
       </div>
     </section>
-
-    <section className="section" id="characters">
+<section className="section" id="characters">
       <h2 className="section-title">Character Explorer</h2>
       <p className="section-subtitle">
         ${loading ? "Loading from Soul Society archives..." : "Spoiler-heavy profiles with key arc outcomes."}
@@ -2383,8 +2342,61 @@ function App() {
             )}
       </div>
     </section>
+<section className="section" id="tracker">
+      <h2 className="section-title">Episode Tracker</h2>
+      <p className="section-subtitle">Track your progress across the major arcs. Progress saves locally.</p>
+      <div className="tracker-summary">
+        <div>
+          <strong>${trackerStats.watched}</strong> of <strong>${trackerStats.total}</strong> episodes watched
+        </div>
+        <div className="tracker-bar">
+          <span style=${{ width: `${Math.round((trackerStats.watched / trackerStats.total) * 100)}%` }}></span>
+        </div>
+        <button className="btn ghost" type="button" onClick=${resetTracker}>Reset Progress</button>
+      </div>
+      <div className="tracker-grid">
+        ${trackerArcs.map((arc) => {
+          const hasTotal = arc.total > 0;
+          const watched = hasTotal ? Math.min(trackerProgress[arc.id] ?? 0, arc.total) : 0;
+          const percent = hasTotal ? Math.round((watched / arc.total) * 100) : 0;
+          const badgeText = hasTotal ? `${percent}%` : "TBD";
+          return html`
+            <div className="tracker-card">
+              <div className="tracker-head">
+                <div>
+                  <h3>${arc.label}</h3>
+                  <span>${arc.range}</span>
+                </div>
+                <span className="badge">${badgeText}</span>
+              </div>
+              <div className="tracker-bar">
+                <span style=${{ width: `${percent}%` }}></span>
+              </div>
+              <div className="tracker-controls">
+                ${hasTotal
+                  ? html`
+                      <button className="btn ghost" type="button" onClick=${() => updateTracker(arc.id, watched - 1)}>
+                        -
+                      </button>
+                      <span>${watched} / ${arc.total}</span>
+                      <button className="btn ghost" type="button" onClick=${() => updateTracker(arc.id, watched + 1)}>
+                        +
+                      </button>
+                      <button className="btn primary" type="button" onClick=${() => updateTracker(arc.id, arc.total)}>
+                        Complete
+                      </button>
+                    `
+                  : html`<span className="tag">Episodes TBD</span>`}
+              </div>
+            </div>
+          `;
+        })}
+      </div>
+    </section>
+  `;
 
-    <section className="section" id="codex">
+  const renderLoreModule = () => html`
+<section className="section" id="codex">
       <h2 className="section-title">Spirit Codex</h2>
       <p className="section-subtitle">Glossary of terms, powers, and factions across the realms.</p>
       <div className="codex-controls">
@@ -2414,8 +2426,7 @@ function App() {
             )}
       </div>
     </section>
-
-    <section className="section" id="map">
+<section className="section" id="map">
       <h2 className="section-title">Realm Map</h2>
       <p className="section-subtitle">Navigate the spiritual worlds and see where each war unfolds.</p>
       <div className="map-shell">
@@ -2454,8 +2465,7 @@ function App() {
         </div>
       </div>
     </section>
-
-    <section className="section" id="factions">
+<section className="section" id="factions">
       <h2 className="section-title">Factions</h2>
       <p className="section-subtitle">The major forces shaping destiny across the realms.</p>
       <div className="grid">
@@ -2470,8 +2480,10 @@ function App() {
         )}
       </div>
     </section>
+  `;
 
-    <section className="section" id="staff">
+  const renderStudioModule = () => html`
+<section className="section" id="staff">
       <h2 className="section-title">Staff & Production</h2>
       <p className="section-subtitle">Creative forces behind the anime's direction and sound.</p>
       <div className="staff-grid">
@@ -2526,8 +2538,70 @@ function App() {
         <span className="logo-chip">Shonen Jump</span>
       </div>
     </section>
+<section className="section" id="quotes">
+      <h2 className="section-title">Quotes</h2>
+      <p className="section-subtitle">Resolve, honor, and the will to protect.</p>
+      ${pagedQuotes.map(
+        (item) => html`
+          <div className="quote">
+            <p>"${item.quote}"</p>
+            <strong>- ${item.by}</strong>
+          </div>
+        `
+      )}
+      <div className="pagination" role="navigation" aria-label="Quote pages">
+        <button
+          className="page-button"
+          type="button"
+          onClick=${() => setQuotePage(safeQuotePage - 1)}
+          disabled=${safeQuotePage === 1}
+        >
+          Prev
+        </button>
+        ${Array.from({ length: totalQuotePages }).map(
+          (_, index) => html`
+            <button
+              className=${`page-button${safeQuotePage === index + 1 ? " active" : ""}`}
+              type="button"
+              onClick=${() => setQuotePage(index + 1)}
+              aria-current=${safeQuotePage === index + 1 ? "page" : "false"}
+            >
+              ${index + 1}
+            </button>
+          `
+        )}
+        <button
+          className="page-button"
+          type="button"
+          onClick=${() => setQuotePage(safeQuotePage + 1)}
+          disabled=${safeQuotePage === totalQuotePages}
+        >
+          Next
+        </button>
+      </div>
+    </section>
+<section className="section credits" id="credits">
+      <h2 className="section-title">End Crawl</h2>
+      <p className="section-subtitle">A cinematic roll of the people and studios behind TYBW.</p>
+      <div className="credits-frame">
+        <div className="credits-crawl">
+          <p className="credits-line">Produced by Studio Pierrot</p>
+          <p className="credits-line">Based on the manga by Tite Kubo</p>
+          <p className="credits-line">Directed by Tomohisa Taguchi</p>
+          <p className="credits-line">Music by Shiro Sagisu</p>
+          <p className="credits-line">Character Design by Masashi Kudo</p>
+          <div className="credits-links">
+            <a href="#story">Story</a>
+            <a href="#arcs">Movie</a>
+            <a href="#characters">Character</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
 
-    <section className="section" id="ost">
+  const renderMediaModule = () => html`
+<section className="section" id="ost">
       <h2 className="section-title">OST Playlist</h2>
       <p className="section-subtitle">Iconic themes that drive the battles and emotions.</p>
       <div className="playlist">
@@ -2549,8 +2623,7 @@ function App() {
         )}
       </div>
     </section>
-
-    <section className="section" id="gallery">
+<section className="section" id="gallery">
       <h2 className="section-title">Realm Gallery</h2>
       <p className="section-subtitle">Atmospheric moments from the journey.</p>
       <div className="gallery-spotlight">
@@ -2618,51 +2691,40 @@ function App() {
         )}
       </div>
     </section>
-
-    <section className="section" id="quotes">
-      <h2 className="section-title">Quotes</h2>
-      <p className="section-subtitle">Resolve, honor, and the will to protect.</p>
-      ${pagedQuotes.map(
-        (item) => html`
-          <div className="quote">
-            <p>"${item.quote}"</p>
-            <strong>- ${item.by}</strong>
-          </div>
-        `
-      )}
-      <div className="pagination" role="navigation" aria-label="Quote pages">
-        <button
-          className="page-button"
-          type="button"
-          onClick=${() => setQuotePage(safeQuotePage - 1)}
-          disabled=${safeQuotePage === 1}
-        >
-          Prev
-        </button>
-        ${Array.from({ length: totalQuotePages }).map(
-          (_, index) => html`
-            <button
-              className=${`page-button${safeQuotePage === index + 1 ? " active" : ""}`}
-              type="button"
-              onClick=${() => setQuotePage(index + 1)}
-              aria-current=${safeQuotePage === index + 1 ? "page" : "false"}
+<section className="section streaming" id="streaming">
+      <h2 className="section-title">Streaming Previews</h2>
+      <p className="section-subtitle">Jump into the latest battles with official streaming hubs.</p>
+      <div className="streaming-grid">
+        ${streamingData.map(
+          (stream) => html`
+            <a
+              className="stream-card"
+              href=${stream.url}
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              ${index + 1}
-            </button>
+              <img
+                className="stream-image"
+                src=${stream.image}
+                alt=${`${stream.platform} preview still`}
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="stream-overlay"></div>
+              <div className="stream-content">
+                <p className="tag">${stream.platform}</p>
+                <strong>${stream.label}</strong>
+              </div>
+              <div className="stream-play">PLAY</div>
+            </a>
           `
         )}
-        <button
-          className="page-button"
-          type="button"
-          onClick=${() => setQuotePage(safeQuotePage + 1)}
-          disabled=${safeQuotePage === totalQuotePages}
-        >
-          Next
-        </button>
       </div>
     </section>
+  `;
 
-    <section className="section" id="quiz">
+  const renderExtrasModule = () => html`
+<section className="section" id="quiz">
       <h2 className="section-title">Bleach Trial</h2>
       <p className="section-subtitle">Test your knowledge and earn your rank.</p>
       <div className="quiz-shell">
@@ -2739,39 +2801,7 @@ function App() {
             `}
       </div>
     </section>
-
-    <section className="section streaming" id="streaming">
-      <h2 className="section-title">Streaming Previews</h2>
-      <p className="section-subtitle">Jump into the latest battles with official streaming hubs.</p>
-      <div className="streaming-grid">
-        ${streamingData.map(
-          (stream) => html`
-            <a
-              className="stream-card"
-              href=${stream.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <img
-                className="stream-image"
-                src=${stream.image}
-                alt=${`${stream.platform} preview still`}
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="stream-overlay"></div>
-              <div className="stream-content">
-                <p className="tag">${stream.platform}</p>
-                <strong>${stream.label}</strong>
-              </div>
-              <div className="stream-play">PLAY</div>
-            </a>
-          `
-        )}
-      </div>
-    </section>
-
-    <section className="section privacy" id="privacy">
+<section className="section privacy" id="privacy">
       <h2 className="section-title">Privacy Policy</h2>
       <p className="section-subtitle">
         This fan site stores only local preferences (tabs, tracker progress, and display settings) in your browser.
@@ -2784,27 +2814,227 @@ function App() {
         </p>
       </div>
     </section>
+  `;
 
-    <section className="section credits" id="credits">
-      <h2 className="section-title">End Crawl</h2>
-      <p className="section-subtitle">A cinematic roll of the people and studios behind TYBW.</p>
-      <div className="credits-frame">
-        <div className="credits-crawl">
-          <p className="credits-line">Produced by Studio Pierrot</p>
-          <p className="credits-line">Based on the manga by Tite Kubo</p>
-          <p className="credits-line">Directed by Tomohisa Taguchi</p>
-          <p className="credits-line">Music by Shiro Sagisu</p>
-          <p className="credits-line">Character Design by Masashi Kudo</p>
-          <div className="credits-links">
-            <a href="#story">Story</a>
-            <a href="#arcs">Movie</a>
-            <a href="#characters">Character</a>
-          </div>
+  const panelConfig = [
+    {
+      id: "reel",
+      title: "Documentary Reel",
+      summary: "A cinematic scrollthrough of Bleach's rise and TYBW crescendo.",
+      tag: "Module 01",
+      accent: "rgba(227, 93, 47, 0.45)",
+      sections: [{ id: "documentary", label: "Reel" }],
+      content: renderReel
+    },
+    {
+      id: "story",
+      title: "Story Operations",
+      summary: "Themes, arcs, timeline beats, and spoiler-heavy episode intel.",
+      tag: "Module 02",
+      accent: "rgba(242, 193, 78, 0.45)",
+      sections: [
+        { id: "story", label: "Themes" },
+        { id: "arcs", label: "Arcs" },
+        { id: "timeline", label: "Timeline" },
+        { id: "episodes", label: "Episodes" }
+      ],
+      content: renderStoryModule
+    },
+    {
+      id: "characters",
+      title: "Character Vault",
+      summary: "Spotlights, full profiles, and your episode tracker status.",
+      tag: "Module 03",
+      accent: "rgba(96, 182, 255, 0.45)",
+      sections: [
+        { id: "spotlights", label: "Spotlights" },
+        { id: "characters", label: "Explorer" },
+        { id: "tracker", label: "Tracker" }
+      ],
+      content: renderCharactersModule
+    },
+    {
+      id: "lore",
+      title: "Lore Systems",
+      summary: "Codex entries, realm navigation, and faction dossiers.",
+      tag: "Module 04",
+      accent: "rgba(72, 170, 160, 0.45)",
+      sections: [
+        { id: "codex", label: "Codex" },
+        { id: "map", label: "Map" },
+        { id: "factions", label: "Factions" }
+      ],
+      content: renderLoreModule
+    },
+    {
+      id: "studio",
+      title: "Studio & Cast",
+      summary: "Staff profiles, quote archive, and the end crawl sequence.",
+      tag: "Module 05",
+      accent: "rgba(217, 177, 95, 0.45)",
+      sections: [
+        { id: "staff", label: "Staff" },
+        { id: "quotes", label: "Quotes" },
+        { id: "credits", label: "Credits" }
+      ],
+      content: renderStudioModule
+    },
+    {
+      id: "media",
+      title: "Media Vault",
+      summary: "OST playlist, gallery stills, and streaming previews.",
+      tag: "Module 06",
+      accent: "rgba(227, 93, 47, 0.35)",
+      sections: [
+        { id: "ost", label: "OST" },
+        { id: "gallery", label: "Gallery" },
+        { id: "streaming", label: "Streaming" }
+      ],
+      content: renderMediaModule
+    },
+    {
+      id: "extras",
+      title: "Extras & Policies",
+      summary: "Quiz your rank and review privacy details before deploy.",
+      tag: "Module 07",
+      accent: "rgba(255, 80, 80, 0.35)",
+      sections: [
+        { id: "quiz", label: "Quiz" },
+        { id: "privacy", label: "Privacy" }
+      ],
+      content: renderExtrasModule
+    }
+  ];
+  const activePanelConfig = panelConfig.find((panel) => panel.id === activePanel);
+  return html`
+    <div className="blood-cursor" aria-hidden="true"></div>
+    <section className="hero tybw-hero" id="tybw">
+      <div className="hero-visuals hero-reel" aria-hidden="true">
+        ${tybwHeroSlides.map(
+          (slide, index) => html`
+            <div className="reel-slide" style=${{ "--delay": `${index * 6}s` }}>
+              <img
+                className="hero-layer reel-image"
+                data-parallax
+                data-speed=${(0.04 + index * 0.01).toFixed(2)}
+                src=${slide.image}
+                alt=${slide.alt}
+                loading="eager"
+                decoding="async"
+              />
+            </div>
+          `
+        )}
+      </div>
+      <img
+        className="hero-figure hero-layer"
+        data-parallax
+        data-speed="0.12"
+        src="assets/images/gallery/ichigo hero.jpg"
+        alt="Ichigo Kurosaki charging into battle"
+        loading="eager"
+        decoding="async"
+      />
+      <div className="hero-copy">
+        <span className="intro-label intro-burst">INTRODUCTION</span>
+        <span className="jp-accent" aria-hidden="true"></span>
+        <h1 className="hero-title">Bleach Chronicles</h1>
+        <p className="intro-lede">
+          From Karakura Town to Soul Society and Hueco Mundo, Bleach follows Ichigo Kurosaki as he learns the
+          weight of protecting both the living and the dead.
+        </p>
+        <div className="intro-lines">
+          <p className="intro-line delay-1">130M+ manga copies sold worldwide.</p>
+          <p className="intro-line delay-2">366 episodes carved the anime legacy.</p>
+          <p className="intro-line delay-3">The journey begins now.</p>
         </div>
+        <div className="button-row hero-actions">
+          <a className="btn primary" href="#documentary">Watch the Reel</a>
+          <a className="btn ghost" href="#story">Enter the Story</a>
+        </div>
+      </div>
+      <div className="hero-card hero-brief">
+        <p className="tag">Series Briefing</p>
+        <h3>Bleach Overview</h3>
+        <p>Ichigo awakens as a Substitute Soul Reaper and is pulled into wars across realms.</p>
+        <p>Frontlines: Karakura Town, Soul Society, Hueco Mundo.</p>
+        <p>Allies mobilized: Rukia, Uryu, Orihime, Gotei 13.</p>
+      </div>
+      <div className="hero-prompt">
+        <span>Scroll to access the command deck.</span>
       </div>
     </section>
 
-    ${lightboxOpen
+    <section className="section command-deck" id="deck">
+      <div className="deck-intro">
+        <p className="deck-eyebrow">Command Deck</p>
+        <h2 className="section-title">Mission Console</h2>
+        <p className="section-subtitle">
+          Access every chapter from compact modules. Tap a module to open its full-screen dossier.
+        </p>
+      </div>
+      <div className="deck-grid">
+        ${panelConfig.map(
+          (panel, index) => html`
+            <article className="deck-card" style=${{ "--deck-accent": panel.accent }}>
+              <div className="deck-head">
+                <span className="deck-tag">${panel.tag}</span>
+                <span className="deck-index">${String(index + 1).padStart(2, "0")}</span>
+              </div>
+              <h3>${panel.title}</h3>
+              <p>${panel.summary}</p>
+              <div className="deck-meta">
+                ${panel.sections.map((section) => html`<span>${section.label}</span>`)}
+              </div>
+              <button className="deck-action" type="button" onClick=${() => openPanel(panel.id)}>
+                Open Module
+              </button>
+            </article>
+          `
+        )}
+      </div>
+    </section>
+    ${activePanelConfig
+      ? html`
+          <div className="panel-overlay" role="dialog" aria-modal="true" onClick=${closePanel}>
+            <div
+              className="panel-card"
+              style=${{ "--panel-accent": activePanelConfig.accent }}
+              onClick=${(event) => event.stopPropagation()}
+            >
+              <div className="panel-head">
+                <div className="panel-head-top">
+                  <div className="panel-head-copy">
+                    <span className="panel-tag">${activePanelConfig.tag}</span>
+                    <h2>${activePanelConfig.title}</h2>
+                    <p className="panel-subtitle">${activePanelConfig.summary}</p>
+                  </div>
+                  <button className="panel-close" type="button" onClick=${closePanel}>
+                    Close
+                  </button>
+                </div>
+                <div className="panel-nav">
+                  ${activePanelConfig.sections.map(
+                    (section) => html`
+                      <button
+                        className="panel-chip"
+                        type="button"
+                        onClick=${() => jumpToPanelSection(section.id)}
+                      >
+                        ${section.label}
+                      </button>
+                    `
+                  )}
+                </div>
+              </div>
+              <div className="panel-body" data-panel-body>
+                ${activePanelConfig.content()}
+              </div>
+            </div>
+          </div>
+        `
+      : null}
+${lightboxOpen
       ? html`
           <div className="lightbox" onClick=${() => setLightboxOpen(false)}>
             <div className="lightbox-card" onClick=${(event) => event.stopPropagation()}>

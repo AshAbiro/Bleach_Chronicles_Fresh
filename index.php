@@ -15,13 +15,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Sans+JP:wght@700;800&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <a class="skip-link" href="#app">Skip to content</a>
+  <a class="skip-link" href="#deck">Skip to content</a>
   <div class="bg-glow"></div>
   <header class="site-header">
     <nav class="nav">
       <div class="brand">Bleach Chronicles</div>
       <div class="nav-links">
         <a href="#tybw">Intro</a>
+        <a href="#deck">Deck</a>
         <a href="#documentary">Reel</a>
         <a href="#story">Story</a>
         <a href="#arcs">Arcs</a>
@@ -110,6 +111,7 @@
     </div>
     <nav class="sidebar-links">
       <a href="#tybw">Intro</a>
+      <a href="#deck">Deck</a>
       <a href="#documentary">Reel</a>
       <a href="#story">Story</a>
       <a href="#staff">Staff & Cast</a>
