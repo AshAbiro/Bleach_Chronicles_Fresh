@@ -3349,7 +3349,7 @@ button:disabled {
 
 @media (max-width: 560px) {
   .carousel-stage {
-    height: 76vh;
+    height: 84vh;
   }
 
   .chapter-panel {
@@ -4248,7 +4248,7 @@ body.cyberpunk .timeline-panel h3 {
     grid-template-columns: 1fr;
   }
   body.cyberpunk .carousel-stage {
-    height: min(78vh, 860px);
+    height: min(86vh, 980px);
   }
 }
 
